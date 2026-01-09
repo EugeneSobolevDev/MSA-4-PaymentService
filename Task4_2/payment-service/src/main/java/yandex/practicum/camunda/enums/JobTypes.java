@@ -1,0 +1,14 @@
+package yandex.practicum.camunda.enums;
+
+public enum JobTypes {
+    CREATE_PAYMENT,
+    RESERVE_FUNDS,
+    START_FRAUD_CHECK,
+    DEBIT_FUNDS,
+    TRANSFER_TO_MERCHANT,
+    REFUND_FUNDS,
+    RELEASE_FUNDS,
+    NOTIFICATION_SUCCESS,
+    NOTIFICATION_FAILURE,
+    SECURITY_EVENT;
+}
