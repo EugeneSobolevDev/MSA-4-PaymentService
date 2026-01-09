@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  targetNamespace="http://bpmn.io/schema/bpmn"
+                  id="Definitions_1">
+
+  <bpmn:process id="PaymentProcess" name="Payment Process" isExecutable="true">
+
+    <bpmn:startEvent id="StartPayment" name="Start Payment"/>
+
+    <bpmn:serviceTask id="CreatePayment" name="Create Payment">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="create-payment" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="ReserveFunds" name="Reserve Funds">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="reserve-funds" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="StartFraudCheck" name="Start Fraud Check">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="start-fraud-check" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:exclusiveGateway id="FraudDecisionGateway" name="Fraud Decision" />
+
+    <bpmn:serviceTask id="FraudApprove" name="Fraud Approve">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="fraud-approve" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="FraudReject" name="Fraud Reject">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="fraud-reject" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="DebitFunds" name="Debit Funds">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="debit-funds" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="TransferToMerchant" name="Transfer To Merchant">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="transfer-to-merchant" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="RefundFunds" name="Refund Funds">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="refund-funds" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="ReleaseFunds" name="Release Funds">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="release-funds" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="NotificationSuccess" name="Notification Success">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="notification-success" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="NotificationFailure" name="Notification Failure">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="notification-failure" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="SecurityEvent" name="Security Event">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="security-event" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+
+    <bpmn:endEvent id="EndSuccess" name="Payment Successful" />
+    <bpmn:endEvent id="EndFailure" name="Payment Failed" />
+
+    <bpmn:sequenceFlow id="flow1" sourceRef="StartPayment" targetRef="CreatePayment"/>
+    <bpmn:sequenceFlow id="flow2" sourceRef="CreatePayment" targetRef="ReserveFunds"/>
+    <bpmn:sequenceFlow id="flow3" sourceRef="ReserveFunds" targetRef="StartFraudCheck"/>
+    <bpmn:sequenceFlow id="flow4" sourceRef="StartFraudCheck" targetRef="FraudDecisionGateway"/>
+
+    <bpmn:sequenceFlow id="flow5" sourceRef="FraudDecisionGateway" targetRef="FraudApprove">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=fraudDecision = "APPROVE"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="flow6" sourceRef="FraudDecisionGateway" targetRef="FraudReject">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=fraudDecision = "REJECT"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+
+    <bpmn:sequenceFlow id="flow7" sourceRef="FraudApprove" targetRef="DebitFunds"/>
+    <bpmn:sequenceFlow id="flow8" sourceRef="FraudReject" targetRef="RefundFunds"/>
+    <bpmn:sequenceFlow id="flow9" sourceRef="DebitFunds" targetRef="TransferToMerchant"/>
+    <bpmn:sequenceFlow id="flow10" sourceRef="TransferToMerchant" targetRef="NotificationSuccess"/>
+    <bpmn:sequenceFlow id="flow11" sourceRef="RefundFunds" targetRef="NotificationFailure"/>
+
+    <bpmn:sequenceFlow id="flow12" sourceRef="NotificationSuccess" targetRef="EndSuccess"/>
+    <bpmn:sequenceFlow id="flow13" sourceRef="NotificationFailure" targetRef="EndFailure"/>
+
+    <bpmn:sequenceFlow id="flow14" sourceRef="SecurityEvent" targetRef="EndSuccess"/>
+    <bpmn:sequenceFlow id="flow15" sourceRef="ReleaseFunds" targetRef="EndFailure"/>
+
+  </bpmn:process>
+
+</bpmn:definitions>
